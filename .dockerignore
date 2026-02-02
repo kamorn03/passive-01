@@ -1,0 +1,14 @@
+__pycache__
+*.pyc
+*.pyo
+.git
+.gitignore
+*.md
+.env
+.venv
+venv
+static/audio/*.mp3
+static/audio/*.txt
+test*.mp3
+test*.json
+*.log

@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  thai-tts:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+    restart: unless-stopped
+    volumes:
+      - audio_data:/app/static/audio
+
+volumes:
+  audio_data:

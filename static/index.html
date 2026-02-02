@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thai TTS Pro - แปลงข้อความเป็นเสียงภาษาไทย</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #8892b0;
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(90deg, #ff6b6b, #feca57);
+            color: #1a1a2e;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #00d9ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: #ccd6f6;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-family: 'Kanit', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #00d9ff;
+        }
+
+        textarea::placeholder {
+            color: #5a6a8a;
+        }
+
+        .select-wrapper {
+            position: relative;
+        }
+
+        select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-family: 'Kanit', sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+            appearance: none;
+            transition: border-color 0.3s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #00d9ff;
+        }
+
+        select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        .select-wrapper::after {
+            content: "▼";
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8892b0;
+            pointer-events: none;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 700px) {
+            .row, .row-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .slider-group {
+            margin-bottom: 20px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .slider-value {
+            background: rgba(0, 217, 255, 0.2);
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #00d9ff;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Kanit', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .result-section {
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .audio-player {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        audio {
+            width: 100%;
+            border-radius: 12px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-group .btn {
+            flex: 1;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #00d9ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error {
+            background: rgba(255, 71, 87, 0.2);
+            border: 1px solid #ff4757;
+            color: #ff6b7a;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .char-count {
+            text-align: right;
+            color: #8892b0;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #5a6a8a;
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: #00d9ff;
+            text-decoration: none;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 700px) {
+            .features {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .feature {
+            text-align: center;
+            padding: 20px 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            transition: transform 0.3s, background 0.3s;
+        }
+
+        .feature:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .feature-title {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .feature-desc {
+            font-size: 0.8rem;
+            color: #8892b0;
+        }
+
+        .voice-preview {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .voice-preview button {
+            background: rgba(0, 217, 255, 0.2);
+            border: none;
+            color: #00d9ff;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Kanit', sans-serif;
+            font-size: 0.85rem;
+            transition: background 0.3s;
+        }
+
+        .voice-preview button:hover {
+            background: rgba(0, 217, 255, 0.4);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: rgba(0, 217, 255, 0.2);
+            border-color: #00d9ff;
+            color: #00d9ff;
+        }
+
+        .tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .history-text {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #ccd6f6;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .history-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .history-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">🎙️</div>
+            <h1>Thai TTS Pro</h1>
+            <p class="subtitle">แปลงข้อความเป็นเสียงพูดคุณภาพสูง สำหรับงานโฆษณาและสื่อต่างๆ</p>
+            <span class="badge">เสียง AI คุณภาพสูง</span>
+        </header>
+
+        <div class="card">
+            <div class="card-title">
+                <span>📝</span> ข้อความที่ต้องการแปลง
+            </div>
+            <div class="form-group">
+                <textarea
+                    id="text"
+                    placeholder="พิมพ์ข้อความภาษาไทยที่นี่... (รองรับภาษาอังกฤษ จีน ญี่ปุ่น)"
+                    maxlength="5000"
+                >สวัสดีค่ะ ยินดีต้อนรับสู่ระบบแปลงข้อความเป็นเสียงภาษาไทย คุณภาพระดับมืออาชีพ เหมาะสำหรับงานโฆษณา วิดีโอ และสื่อต่างๆ</textarea>
+                <div class="char-count"><span id="charCount">0</span>/5000 ตัวอักษร</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span>🎤</span> ตั้งค่าเสียง
+            </div>
+
+            <div class="tabs">
+                <div class="tab active" data-tab="thai">🇹🇭 ภาษาไทย</div>
+                <div class="tab" data-tab="other">🌍 ภาษาอื่น</div>
+            </div>
+
+            <div class="form-group">
+                <label for="voice">เลือกเสียง</label>
+                <div class="select-wrapper">
+                    <select id="voice">
+                        <optgroup label="🇹🇭 ภาษาไทย" id="thaiVoices">
+                            <option value="th-TH-PremwadeeNeural">เปรมวดี (ผู้หญิง)</option>
+                            <option value="th-TH-NiwatNeural">นิวัฒน์ (ผู้ชาย)</option>
+                        </optgroup>
+                        <optgroup label="🌍 ภาษาอื่น" id="otherVoices">
+                            <option value="en-US-JennyNeural">Jenny (English Female)</option>
+                            <option value="en-US-GuyNeural">Guy (English Male)</option>
+                            <option value="zh-CN-XiaoxiaoNeural">Xiaoxiao (Chinese Female)</option>
+                            <option value="ja-JP-NanamiNeural">Nanami (Japanese Female)</option>
+                        </optgroup>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <label>ความเร็ว</label>
+                        <span class="slider-value" id="rateValue">ปกติ</span>
+                    </div>
+                    <input type="range" id="rate" min="-50" max="100" value="0">
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <label>ระดับเสียง (Pitch)</label>
+                        <span class="slider-value" id="pitchValue">ปกติ</span>
+                    </div>
+                    <input type="range" id="pitch" min="-50" max="50" value="0">
+                </div>
+            </div>
+
+            <button class="btn btn-primary" id="generateBtn" onclick="generateSpeech()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                สร้างเสียง
+            </button>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>กำลังสร้างเสียง กรุณารอสักครู่...</p>
+            </div>
+
+            <div class="error" id="error"></div>
+        </div>
+
+        <div class="card result-section" id="resultSection">
+            <div class="card-title">
+                <span>🔊</span> เสียงที่สร้าง
+            </div>
+            <div class="audio-player">
+                <audio id="audioPlayer" controls></audio>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="playAudio()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    เล่นซ้ำ
+                </button>
+                <button class="btn btn-secondary" id="downloadBtn" onclick="downloadAudio()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    ดาวน์โหลด MP3
+                </button>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">🎙️</div>
+                <div class="feature-title">เสียง AI</div>
+                <div class="feature-desc">คุณภาพสูง เป็นธรรมชาติ</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">⚡</div>
+                <div class="feature-title">รวดเร็ว</div>
+                <div class="feature-desc">สร้างเสียงได้ทันที</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🎚️</div>
+                <div class="feature-title">ปรับแต่งได้</div>
+                <div class="feature-desc">ความเร็ว/ระดับเสียง</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">💾</div>
+                <div class="feature-title">ดาวน์โหลด</div>
+                <div class="feature-desc">บันทึกเป็น MP3</div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Thai TTS Pro - สำหรับงานโฆษณาและสื่อต่างๆ</p>
+            <p style="margin-top: 5px;">Powered by Microsoft Edge TTS</p>
+        </footer>
+    </div>
+
+    <script>
+        let currentAudioUrl = null;
+        let currentFilename = null;
+
+        // นับตัวอักษร
+        document.getElementById('text').addEventListener('input', function() {
+            document.getElementById('charCount').textContent = this.value.length;
+        });
+
+        // อัพเดทจำนวนตัวอักษรตอนโหลดหน้า
+        document.getElementById('charCount').textContent = document.getElementById('text').value.length;
+
+        // Slider handlers
+        document.getElementById('rate').addEventListener('input', function() {
+            const value = parseInt(this.value);
+            let text = 'ปกติ';
+            if (value < 0) text = `ช้าลง ${Math.abs(value)}%`;
+            else if (value > 0) text = `เร็วขึ้น ${value}%`;
+            document.getElementById('rateValue').textContent = text;
+        });
+
+        document.getElementById('pitch').addEventListener('input', function() {
+            const value = parseInt(this.value);
+            let text = 'ปกติ';
+            if (value < 0) text = `ต่ำลง ${Math.abs(value)}Hz`;
+            else if (value > 0) text = `สูงขึ้น ${value}Hz`;
+            document.getElementById('pitchValue').textContent = text;
+        });
+
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+
+                const tabType = this.dataset.tab;
+                const voiceSelect = document.getElementById('voice');
+
+                if (tabType === 'thai') {
+                    voiceSelect.value = 'th-TH-PremwadeeNeural';
+                } else {
+                    voiceSelect.value = 'en-US-JennyNeural';
+                }
+            });
+        });
+
+        // สร้างเสียง
+        async function generateSpeech() {
+            const text = document.getElementById('text').value.trim();
+            const voice = document.getElementById('voice').value;
+            const rate = parseInt(document.getElementById('rate').value);
+            const pitch = parseInt(document.getElementById('pitch').value);
+
+            if (!text) {
+                showError('กรุณาใส่ข้อความ');
+                return;
+            }
+
+            const btn = document.getElementById('generateBtn');
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const result = document.getElementById('resultSection');
+
+            btn.disabled = true;
+            loading.classList.add('show');
+            error.classList.remove('show');
+            result.classList.remove('show');
+
+            try {
+                const rateStr = rate >= 0 ? `+${rate}%` : `${rate}%`;
+                const pitchStr = pitch >= 0 ? `+${pitch}Hz` : `${pitch}Hz`;
+
+                const response = await fetch('/api/tts', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        text,
+                        voice,
+                        rate: rateStr,
+                        pitch: pitchStr
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentAudioUrl = data.audio_url;
+                    currentFilename = data.filename;
+
+                    const audio = document.getElementById('audioPlayer');
+                    audio.src = data.audio_url;
+
+                    result.classList.add('show');
+                    audio.play();
+
+                    // Scroll to result
+                    result.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    showError(data.error || 'เกิดข้อผิดพลาด');
+                }
+            } catch (err) {
+                showError('ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้');
+            } finally {
+                btn.disabled = false;
+                loading.classList.remove('show');
+            }
+        }
+
+        function showError(message) {
+            const error = document.getElementById('error');
+            error.textContent = message;
+            error.classList.add('show');
+        }
+
+        function playAudio() {
+            const audio = document.getElementById('audioPlayer');
+            audio.currentTime = 0;
+            audio.play();
+        }
+
+        function downloadAudio() {
+            if (currentFilename) {
+                window.location.href = `/api/download/${currentFilename}`;
+            }
+        }
+
+        // ให้กด Ctrl+Enter แล้วสร้างเสียงได้
+        document.getElementById('text').addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                generateSpeech();
+            }
+        });
+    </script>
+</body>
+</html>
